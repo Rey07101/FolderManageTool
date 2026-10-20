@@ -15,6 +15,14 @@ years_list = ["1年", "2年", "3年", "4年"]
 semester_list = settings_json_load["semester_list"]
 lecture_count = settings_json_load["lecture_count"]
 
+subjects = {
+    name: [] for name in base_list
+}
+
+subject_frames_list = {}
+
+subject_label = []
+
 
 # global values
 MAIN_FRAME_COLOUR = ("#d9d9d9","#383838")
@@ -88,7 +96,7 @@ class Main(ctk.CTk):
         self.semester_frame.grid_columnconfigure(0, weight=1)
 
         # subjects frame
-        for i, self.subjects_frame_name in enumerate(base_list):
+        for i, subjects_frame_name in enumerate(base_list):
             self.subject_frame = ctk.CTkFrame(self.output_frame, fg_color=("#BEBEBE","#2F2F2F"))
             if len(base_list) <= 4:
                 self.subject_frame.grid(row=i, column=0, padx=10, pady=10, sticky="nsew")
@@ -97,6 +105,7 @@ class Main(ctk.CTk):
                     self.subject_frame.grid(row=i, column=0, padx=(10, 5), pady=10, sticky="nsew")
                 else:
                     self.subject_frame.grid(row=i-4, column=1, padx=(5, 10), pady=10, sticky="nsew")
+            subject_frames_list[subjects_frame_name] = self.subject_frame
             self.subject_frame.grid_columnconfigure(0, weight=1)
             self.subject_frame.grid_columnconfigure(1, weight=1)
             self.subject_frame.grid_propagate(False)
@@ -104,15 +113,15 @@ class Main(ctk.CTk):
 
         # buttons
         # cf
-        self.cf_button = ctk.CTkButton(self.pass_frame, text="参照", font=self.DEFAULT_FONT, command="")
+        self.cf_button = ctk.CTkButton(self.pass_frame, text="参照", font=self.DEFAULT_FONT, command=self.cf)
         self.cf_button.grid(row=1, column=1, padx=10, pady=10)
 
         # add
-        self.add_button = ctk.CTkButton(self.input_frame, text="追加", font=self.DEFAULT_FONT, command="")
+        self.add_button = ctk.CTkButton(self.input_frame, text="追加", font=self.DEFAULT_FONT, command=self.add)
         self.add_button.grid(row=2, column=0, padx=10, pady=10)
 
         # make
-        self.make_button = ctk.CTkButton(self.output_frame, text="作成", font=self.DEFAULT_FONT, command="")
+        self.make_button = ctk.CTkButton(self.output_frame, text="作成", font=self.DEFAULT_FONT, command=self.folder_make)
         self.make_button.grid(row=4, column=0, columnspan=2, padx=10, pady=10)
 
         # setting
@@ -139,14 +148,12 @@ class Main(ctk.CTk):
         self.year = self.create_combobox(self.year_frame, years_list)
 
         # semester
-        self.semster = self.create_combobox(self.semester_frame, semester_list)
-
+        self.semester = self.create_combobox(self.semester_frame, semester_list)
 
 
         # entry
         self.pass_input = ctk.CTkEntry(self.pass_frame, placeholder_text="保存先フォルダ", font=ctk.CTkFont(family=FONT_FAMILY, size=FONT_SIZE))
         self.pass_input.grid(row=1, column=0, padx=10, pady=10, sticky="we")
-
 
 
         # textbox
@@ -179,8 +186,10 @@ class Main(ctk.CTk):
         self.semester_message = ctk.CTkLabel(self.semester_frame, text="学期を選択", font=self.DEFAULT_FONT)
         self.semester_message.grid(row=0, column=0, padx=10, pady=(10, 0))
 
-
-        
+        # subjects labels
+        for title_name in base_list:
+            self.label = ctk.CTkLabel(subject_frames_list[title_name], text=title_name, font=self.DEFAULT_FONT)
+            self.label.grid(row=0, column=0, padx=10, pady=10, sticky="w")
 
     # create checkbox
     def create_checkbox(self, row, text):
@@ -199,10 +208,101 @@ class Main(ctk.CTk):
 
     # open setting
     def open_setting(self):
-        Settings()
+        Settings(self)
+
+    # cf button command
+    def cf(self):
+        self.folder = filedialog.askdirectory()
+        self.pass_input.delete(0, "end")
+        self.pass_input.insert(0, self.folder)
+
+    # messagebox
+    # show error
+    def show_error(self, msg):
+        CTkMessagebox(title="エラー", message=msg, icon="cancel")
+
+    # add message box
+    def show_add(self):
+        CTkMessagebox(title="", message="追加しました", icon="check", option_1="閉じる")
+
+    # made message box
+    def show_made(self):
+        CTkMessagebox(title="", message="作成成功", icon="check", option_1="閉じる")
+
+    # reset
+    def reset(self):
+        self.folder_input.delete("1.0", "end")
+        for name in subject_label:
+            name.destroy()
+        subject_label.clear()
+        for key in subjects:
+            subjects[key].clear()
+        self.kadai.deselect()
+        self.siryou.deselect()
+        self.kougi.deselect()
 
 
+    # folder make button command
+    def folder_make(self):
+        try:
+            self.pass_name = self.pass_input.get()
+            if self.pass_name == "":
+                raise ValueError("保存先フォルダを選択してください")
+            if not any(subjects.values()):
+                raise ValueError("フォルダを追加してください")
+            if self.year.get() == "":
+                raise ValueError("学年を選択してください")
+            if self.semester.get() == "":
+                raise ValueError("学期を選択してください")
+            self.year_semester = self.year.get() + self.semester.get()
+            for base_name in base_list:
+                for subject in subjects[base_name]:
+                    p = Path(self.pass_name) / base_name / self.year_semester /subject
+                    p.mkdir(parents=True, exist_ok=True)
+                    if self.kadai.get() == 1:
+                        p = Path(self.pass_name) / base_name / self.year_semester / subject / "課題"
+                        p.mkdir(parents=True, exist_ok=True)
+                        if self.kougi.get() == 1:
+                            for kougi_folder in range(lecture_count):
+                                kougi_pass = f"第{kougi_folder+1}講"
+                                p = Path(self.pass_name) / base_name / self.year_semester / subject / "課題" / kougi_pass
+                                p.mkdir(parents=True, exist_ok=True)
+                    if self.siryou.get() == 1:
+                        p = Path(self.pass_name) / base_name / self.year_semester / subject / "授業資料"
+                        p.mkdir(parents=True, exist_ok=True)
+                        if self.kougi.get() == 1:
+                            for kougi_folder in range(lecture_count):
+                                kougi_pass = f"第{kougi_folder+1}講"
+                                p = Path(self.pass_name) / base_name / self.year_semester / subject / "授業資料" / kougi_pass
+                                p.mkdir(parents=True, exist_ok=True)
+            self.show_made()
+            self.reset()
+        except Exception as e:
+            self.show_error(str(e))
 
+    # add button command
+    def add(self):
+        try:
+            self.add_base = self.base.get()
+            if self.add_base == "":
+                raise ValueError("科目群を選択してください")
+            self.add_folder_name = self.folder_input.get("1.0", "end-1c").split()
+            if len(self.add_folder_name) == 0:
+                raise ValueError("フォルダ名を入力してください")
+            for name in self.add_folder_name:
+                if name not in subjects[self.add_base]:
+                    self.row = len(subject_frames_list[self.add_base].winfo_children())
+                    subjects[self.add_base].append(name)
+                    name = ctk.CTkLabel(subject_frames_list[self.add_base], text="・"+name, font=self.DEFAULT_FONT)
+                    subject_label.append(name)
+                    if self.row <= 3:
+                        name.grid(row=self.row, padx=25, pady=0, sticky="w")
+                    else:
+                        name.grid(row=self.row-3, column=1, padx=25, pady=0, sticky="w")
+            self.folder_input.delete("1.0", "end")
+            self.show_add()
+        except Exception as e:
+            self.show_error(str(e))
 
 
 
