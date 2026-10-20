@@ -5,9 +5,16 @@ from pathlib import Path
 from CTkMessagebox import CTkMessagebox
 import customtkinter as ctk
 
+# pass
+SETTINGS_PATH = Path(__file__).parent / "settings.json"
+CUSTOM_THEME_PATH = Path(__file__).parent / "custom_theme" /"Doshisha_theme.json"
+
 # open settings.json
-with open("settings.json", "r", encoding="utf-8") as f:
+with open(SETTINGS_PATH, "r", encoding="utf-8") as f:
     settings_json_load = json.load(f)
+
+with open(CUSTOM_THEME_PATH, "r", encoding="utf-8") as f:
+    custom_theme_json_load = json.load(f)
 
 # load lists
 base_list = settings_json_load["subjects_list"]
@@ -25,7 +32,7 @@ subject_label = []
 
 
 # global values
-MAIN_FRAME_COLOUR = ("#d9d9d9","#383838")
+MAIN_FRAME_COLOUR = custom_theme_json_load["CTkFrame"]["fg_color"]
 FONT_FAMILY = "Yu Gothic UI"
 FONT_SIZE = 16
 
@@ -188,7 +195,7 @@ class Main(ctk.CTk):
 
         # subjects labels
         for title_name in base_list:
-            self.label = ctk.CTkLabel(subject_frames_list[title_name], text=title_name, font=self.DEFAULT_FONT)
+            self.label = ctk.CTkLabel(subject_frames_list[title_name], text="・"+title_name, font=self.DEFAULT_FONT)
             self.label.grid(row=0, column=0, padx=10, pady=10, sticky="w")
 
     # create checkbox
@@ -208,7 +215,7 @@ class Main(ctk.CTk):
 
     # open setting
     def open_setting(self):
-        Settings(self)
+        Settings()
 
     # cf button command
     def cf(self):
@@ -307,8 +314,9 @@ class Main(ctk.CTk):
 
 
 # general settings
-ctk.set_default_color_theme("blue") #テーマ
+ctk.set_default_color_theme(CUSTOM_THEME_PATH) #テーマ
 ctk.set_appearance_mode("system")
+
 
 # setting window
 class Settings(ctk.CTkToplevel):
@@ -316,6 +324,10 @@ class Settings(ctk.CTkToplevel):
         super().__init__()
 
         self.geometry("800x600")
+        self.title("settings")
+        self.DEFAULT_FONT = ctk.CTkFont(family=FONT_FAMILY, size=FONT_SIZE)
+
+        
 
 if __name__ == "__main__":
     main_window = Main()
