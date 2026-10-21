@@ -1,5 +1,22 @@
 {
-    "subjects_list": ["A郡","B郡","C郡","D郡","E郡","F郡","教職","必修"],
-    "semester_list": ["春学期","秋学期"],
-    "lecture_count": 5
+    "lists": {
+        "subjects_list": [
+            "A郡",
+            "B郡",
+            "C郡",
+            "D郡",
+            "E郡",
+            "F郡",
+            "教職",
+            "必修"
+        ],
+        "semester_list": [
+            "春学期",
+            "秋学期"
+        ],
+        "lecture_count": 5
+    },
+    "themes": {
+        "theme": "同志社"
+    }
 }

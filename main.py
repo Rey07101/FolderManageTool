@@ -7,20 +7,16 @@ import customtkinter as ctk
 
 # pass
 SETTINGS_PATH = Path(__file__).parent / "settings.json"
-CUSTOM_THEME_PATH = Path(__file__).parent / "custom_theme" /"Doshisha_theme.json"
 
 # open settings.json
 with open(SETTINGS_PATH, "r", encoding="utf-8") as f:
     settings_json_load = json.load(f)
 
-with open(CUSTOM_THEME_PATH, "r", encoding="utf-8") as f:
-    custom_theme_json_load = json.load(f)
-
 # load lists
-base_list = settings_json_load["subjects_list"]
+base_list = settings_json_load["lists"]["subjects_list"]
 years_list = ["1年", "2年", "3年", "4年"]
-semester_list = settings_json_load["semester_list"]
-lecture_count = settings_json_load["lecture_count"]
+semester_list = settings_json_load["lists"]["semester_list"]
+lecture_count = settings_json_load["lists"]["lecture_count"]
 
 subjects = {
     name: [] for name in base_list
@@ -30,9 +26,18 @@ subject_frames_list = {}
 
 subject_label = []
 
+# custom theme
+if settings_json_load["themes"]["theme"] == "同志社":
+    CUSTOM_THEME_PATH = Path(__file__).parent / "custom_theme" / "Doshisha_theme.json"
+    SET_APPEARANCE = "system"
+if settings_json_load["themes"]["theme"] == "ダーク":
+    CUSTOM_THEME_PATH = Path(__file__).parent / "custom_theme" / "custom_theme.json"
+    SET_APPEARANCE = "dark"
+if settings_json_load["themes"]["theme"] == "ライト":
+    CUSTOM_THEME_PATH = Path(__file__).parent / "custom_theme" / "custom_theme.json"
+    SET_APPEARANCE = "light"
 
 # global values
-MAIN_FRAME_COLOUR = custom_theme_json_load["CTkFrame"]["fg_color"]
 FONT_FAMILY = "Yu Gothic UI"
 FONT_SIZE = 16
 
@@ -45,6 +50,7 @@ class Main(ctk.CTk):
         self.geometry("1200x800")
         self.DEFAULT_FONT = ctk.CTkFont(family=FONT_FAMILY, size=FONT_SIZE)
 
+
         # grid_configure
         self.grid_rowconfigure(0, weight=0)
         self.grid_rowconfigure(1, weight=0)
@@ -55,13 +61,13 @@ class Main(ctk.CTk):
 
         # frames
         # pass frame
-        self.pass_frame = ctk.CTkFrame(self, fg_color=MAIN_FRAME_COLOUR)
+        self.pass_frame = ctk.CTkFrame(self)
         self.pass_frame.grid(row=1, column=0, columnspan=3, padx=50, pady=10, sticky="nswe")
         self.pass_frame.grid_rowconfigure(0, weight=1)
         self.pass_frame.grid_columnconfigure(0, weight=1)
 
         # settings frame
-        self.settings_frame = ctk.CTkFrame(self, fg_color=MAIN_FRAME_COLOUR)
+        self.settings_frame = ctk.CTkFrame(self)
         self.settings_frame.grid(row=2, column=0, padx=(50,10), pady=(10, 50), sticky="nsew")
         self.settings_frame.grid_rowconfigure(0, weight=0)
         self.settings_frame.grid_rowconfigure(1, weight=0)
@@ -70,7 +76,7 @@ class Main(ctk.CTk):
         self.settings_frame.grid_columnconfigure(0, weight=1)
 
         # input frame
-        self.input_frame = ctk.CTkFrame(self, fg_color=MAIN_FRAME_COLOUR)
+        self.input_frame = ctk.CTkFrame(self)
         self.input_frame.grid(row=2, column=1, padx=10, pady=(10, 50), sticky="nsew")
         self.input_frame.grid_rowconfigure(0, weight=0)
         self.input_frame.grid_rowconfigure(1, weight=1)
@@ -78,7 +84,7 @@ class Main(ctk.CTk):
         self.input_frame.grid_columnconfigure(0, weight=1)
 
         # output frame
-        self.output_frame = ctk.CTkFrame(self, fg_color=MAIN_FRAME_COLOUR)
+        self.output_frame = ctk.CTkFrame(self)
         self.output_frame.grid(row=2, column=2, padx=(10, 50), pady=(10, 50), sticky="nsew")
         self.output_frame.grid_rowconfigure(0, weight=1)
         self.output_frame.grid_rowconfigure(1, weight=1)
@@ -120,11 +126,11 @@ class Main(ctk.CTk):
 
         # buttons
         # cf
-        self.cf_button = ctk.CTkButton(self.pass_frame, text="参照", font=self.DEFAULT_FONT, command=self.cf)
+        self.cf_button = ctk.CTkButton(self.pass_frame, text="参照", corner_radius = 20, font=self.DEFAULT_FONT, command=self.cf)
         self.cf_button.grid(row=1, column=1, padx=10, pady=10)
 
         # add
-        self.add_button = ctk.CTkButton(self.input_frame, text="追加", font=self.DEFAULT_FONT, command=self.add)
+        self.add_button = ctk.CTkButton(self.input_frame, text="追加", corner_radius = 100, font=self.DEFAULT_FONT, command=self.add)
         self.add_button.grid(row=2, column=0, padx=10, pady=10)
 
         # make
@@ -315,7 +321,7 @@ class Main(ctk.CTk):
 
 # general settings
 ctk.set_default_color_theme(CUSTOM_THEME_PATH) #テーマ
-ctk.set_appearance_mode("system")
+ctk.set_appearance_mode(SET_APPEARANCE)
 
 
 # setting window
@@ -327,6 +333,32 @@ class Settings(ctk.CTkToplevel):
         self.title("settings")
         self.DEFAULT_FONT = ctk.CTkFont(family=FONT_FAMILY, size=FONT_SIZE)
 
+        self.grid_rowconfigure(0, weight=1)
+        self.grid_columnconfigure(0, weight=1)
+
+        # frames
+        # left frame
+        self.left_frame = ctk.CTkFrame(self, fg_color="#3d3d3d")
+        self.left_frame.grid(row=0, column=0, padx=10, pady=10, sticky="nsw")
+
+        # theme settings
+        self.theme_combobox = ctk.CTkComboBox(self.left_frame, values=["同志社", "ダーク", "ライト"], font=self.DEFAULT_FONT)
+        self.theme_combobox.set("")
+        self.theme_combobox.grid(row=0, column=0, padx=10, pady=10)
+
+        # save button
+        self.save_button = ctk.CTkButton(self.left_frame, text="保存", font=self.DEFAULT_FONT, command=self.change_settings)
+        self.save_button.grid(row=1, column=0, padx=10, pady=10)
+        
+
+    def change_theme(self):
+        settings_json_load["themes"]["theme"] = self.theme_combobox.get()
+        with open(SETTINGS_PATH, "w", encoding="utf-8") as f:
+            json.dump(settings_json_load, f, ensure_ascii=False, indent=4)
+
+
+    def change_settings(self):
+        self.change_theme()
         
 
 if __name__ == "__main__":
