@@ -1,0 +1,43 @@
+{
+    "button":{
+        "cf": "参照",
+        "add": "追加",
+        "make": "作成",
+        "setting": "設定"
+    },
+    "checkbox":{
+        "kadai": "課題フォルダの作成",
+        "siryou": "授業フォルダの作成",
+        "kougi": "講義フォルダの作成"
+    },
+    "entry": {
+        "pass_input": "保存先フォルダ"
+    },
+    "label": {
+        "title": "大学授業フォルダ管理ツール",
+        "pass": "フォルダを選択",
+        "folder": "科目名を入力",
+        "base": "科目群を選択",
+        "year": "学年を選択",
+        "semester": "学期を選択"
+    },
+    "message": {
+        "error": "エラー",
+        "add": "追加しました",
+        "made": "作成成功",
+        "option": "閉じる"
+    },
+    "error": {
+        "add_base": "科目群を選択してください",
+        "add_folder": "科目名を入力してください",
+        "pass_name": "保存先フォルダを選択してください",
+        "subjects": "科目を追加してください",
+        "year": "学年を選択してください",
+        "semester": "学期を選択してください"
+    },
+    "pass": {
+        "kadai": "課題",
+        "siryou": "授業資料",
+        "kougi": "第{number}講"
+    }
+}

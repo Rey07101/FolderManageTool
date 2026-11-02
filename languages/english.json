@@ -1,0 +1,43 @@
+{
+    "button":{
+        "cf": "Browse",
+        "add": "Add",
+        "make": "Create",
+        "setting": "Settings"
+    },
+    "checkbox":{
+        "kadai": "Create Assignment Folders ",
+        "siryou": "Create Lecture Folders",
+        "kougi": "Create Session Folders"
+    },
+    "entry": {
+        "pass_input": "Destination Folder"
+    },
+    "label": {
+        "title": "University Course Folder Manager",
+        "pass": "Select Folder",
+        "folder": "Enter Course Name",
+        "base": "Select Category",
+        "year": "Select Year",
+        "semester": "Select Semester"
+    },
+    "message": {
+        "error": "error",
+        "add": "Added Successfully",
+        "made": "Successfully Created",
+        "option": "Close"
+    },
+    "error": {
+        "add_base": "Please select a Category",
+        "add_folder": "Please enter a course name",
+        "pass_name": "Please select Destination Folder",
+        "subjects": "Please add at least one course",
+        "year": "Please select a year",
+        "semester": "Please select a semester"
+    },
+    "pass": {
+        "kadai": "Assignments",
+        "siryou": "Course Materials",
+        "kougi": "Lecture {number}"
+    }
+}

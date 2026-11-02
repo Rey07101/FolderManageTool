@@ -14,9 +14,10 @@
             "春学期",
             "秋学期"
         ],
-        "lecture_count": 5
+        "lecture_count": 15
     },
     "themes": {
         "theme": "同志社"
-    }
+    },
+    "language": "日本語"
 }
