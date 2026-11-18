@@ -363,6 +363,9 @@ class Settings(ctk.CTkToplevel):
         # right frame
         # general frame
         self.general_setting_frame = ctk.CTkFrame(self)
+        self.general_setting_frame.grid_rowconfigure(0,weight=0)
+        self.general_setting_frame.grid_columnconfigure(0,weight=0)
+        self.general_setting_frame.grid_columnconfigure(1,weight=0)
 
         # subject frame
         self.subject_setting_frame = ctk.CTkFrame(self)
@@ -374,16 +377,21 @@ class Settings(ctk.CTkToplevel):
         self.save_button = ctk.CTkButton(self, text="保存", font=self.DEFAULT_FONT, command=self.change_settings)
         self.save_button.grid(row=1, column=1, padx=10, pady=(5,10))
 
-        # general settings button
+        # general settings
         self.general_setting_button = ctk.CTkButton(self.left_frame, text="全般", font=self.DEFAULT_FONT, corner_radius=0, fg_color="transparent", text_color="white", command=self.general_button_action)
         self.general_setting_button.grid(row=0, column=0, padx=10, pady=10)
+
 
         # theme settings
         self.theme_combobox = ctk.CTkComboBox(self.general_setting_frame, values=["同志社", "ダーク", "ライト"], font=self.DEFAULT_FONT)
         self.theme_combobox.set(settings_json_load["themes"]["theme"])
-        self.theme_combobox.grid(row=0, column=0, padx=10, pady=10)
+        self.theme_combobox.grid(row=0, column=1, padx=10, pady=10, sticky="e")
 
-        # language setting
+        self.theme_label = ctk.CTkLabel(self.general_setting_frame, text="テーマ")
+        self.theme_label.grid(row=0, column=0, padx=10, pady=10)
+
+
+        # language settings
         self.language_combobox = ctk.CTkComboBox(self.general_setting_frame, values=["日本語", "English"], font=self.DEFAULT_FONT)
         self.language_combobox.set(settings_json_load["language"])
         self.language_combobox.grid(row=1, column=0, padx=10, pady=10)
